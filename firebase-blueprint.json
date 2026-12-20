@@ -1,0 +1,380 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public social profile for a Vibe user. PII (email, phone) and private settings live in users/{userId}/private/settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID" },
+        "username": { "type": "string", "description": "Unique handle without @ (3-24 chars)" },
+        "displayName": { "type": "string", "description": "Display name (1-40 chars)" },
+        "bio": { "type": "string", "description": "Profile bio (0-200 chars)" },
+        "link": { "type": "string", "description": "Optional external profile URL" },
+        "avatarKey": { "type": "string", "description": "Bundled avatar style key or color preset" },
+        "avatarUri": { "type": "string", "description": "Optional local or remote avatar URI" },
+        "accountPrivate": { "type": "boolean", "description": "Whether account requires follow approval" },
+        "profileVisibility": { "type": "string", "enum": ["public", "private"] },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "postsCount": { "type": "integer" },
+        "verified": { "type": "boolean" },
+        "showActivityStatus": { "type": "boolean" },
+        "hideViewCounts": { "type": "boolean" },
+        "whoCanMessage": { "type": "string", "enum": ["everyone", "followers", "nobody"] },
+        "whoCanComment": { "type": "string", "enum": ["everyone", "followers", "nobody"] },
+        "onboardingComplete": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "username", "displayName", "profileVisibility", "accountPrivate", "followersCount", "followingCount", "postsCount", "verified", "createdAt", "updatedAt"]
+    },
+    "UserPrivateSettings": {
+      "title": "UserPrivateSettings",
+      "description": "Owner-only PII and preferences document stored at users/{userId}/private/settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "notifLikes": { "type": "boolean" },
+        "notifComments": { "type": "boolean" },
+        "notifFollows": { "type": "boolean" },
+        "notifMentions": { "type": "boolean" },
+        "notifRemixes": { "type": "boolean" },
+        "notifMessages": { "type": "boolean" },
+        "autoplayEnabled": { "type": "boolean" },
+        "autoplayWifiOnly": { "type": "boolean" },
+        "dataSaverEnabled": { "type": "boolean" },
+        "defaultMuted": { "type": "boolean" },
+        "videoQuality": { "type": "string", "enum": ["auto", "1080p", "720p", "480p"] },
+        "themeMode": { "type": "string", "enum": ["dark", "light", "system"] },
+        "languageCode": { "type": "string", "enum": ["en", "bn"] },
+        "sessionEpoch": { "type": "integer", "description": "Incremented on log out of all devices" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Photo post, long video post, or vertical Reel.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatarKey": { "type": "string" },
+        "authorVerified": { "type": "boolean" },
+        "kind": { "type": "string", "enum": ["post", "reel", "video"] },
+        "title": { "type": "string" },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "mentions": { "type": "array" },
+        "mediaKey": { "type": "string" },
+        "mediaUri": { "type": "string" },
+        "audioLabel": { "type": "string" },
+        "durationLabel": { "type": "string" },
+        "whoCanComment": { "type": "string", "enum": ["everyone", "followers", "nobody"] },
+        "contentWarning": { "type": "string" },
+        "remixOfPostId": { "type": "string" },
+        "remixOfHandle": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "savesCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "remixesCount": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["authorId", "authorHandle", "authorName", "kind", "caption", "mediaKey", "visibility", "whoCanComment", "likesCount", "commentsCount", "savesCount", "sharesCount", "remixesCount", "viewsCount", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment or reply attached to a post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatarKey": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "text": { "type": "string" },
+        "likesCount": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorHandle", "authorName", "text", "likesCount", "visibility", "createdAt", "updatedAt"]
+    },
+    "LikeRecord": {
+      "title": "LikeRecord",
+      "description": "Per-user like marker for a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "ViewRecord": {
+      "title": "ViewRecord",
+      "description": "Per-user per-day view record for a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "dayKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "dayKey", "createdAt"]
+    },
+    "SaveRecord": {
+      "title": "SaveRecord",
+      "description": "Saved post inside a user's named collection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "collectionName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "collectionName", "createdAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Directed follower relationship between two users.",
+      "type": "object",
+      "properties": {
+        "followerUid": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "followerHandle": { "type": "string" },
+        "targetHandle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerUid", "targetUid", "followerHandle", "targetHandle", "createdAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "24-hour story item.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatarKey": { "type": "string" },
+        "mediaKey": { "type": "string" },
+        "caption": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "expiresAtMillis": { "type": "integer" },
+        "viewerCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorHandle", "authorName", "mediaKey", "visibility", "expiresAtMillis", "viewerCount", "createdAt"]
+    },
+    "StoryViewer": {
+      "title": "StoryViewer",
+      "description": "Recorded viewer on a story.",
+      "type": "object",
+      "properties": {
+        "viewerUid": { "type": "string" },
+        "viewerHandle": { "type": "string" },
+        "viewerName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["viewerUid", "viewerHandle", "viewerName", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "1-to-1 direct message conversation.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "userAId": { "type": "string" },
+        "userAName": { "type": "string" },
+        "userAHandle": { "type": "string" },
+        "userAAvatarKey": { "type": "string" },
+        "userBId": { "type": "string" },
+        "userBName": { "type": "string" },
+        "userBHandle": { "type": "string" },
+        "userBAvatarKey": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "unreadForA": { "type": "integer" },
+        "unreadForB": { "type": "integer" },
+        "typingUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "userAId", "userAName", "userAHandle", "userBId", "userBName", "userBHandle", "lastMessage", "lastSenderId", "unreadForA", "unreadForB", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual chat message with denormalized participantIds.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "kind": { "type": "string", "enum": ["text", "photo", "post_share", "story_reply"] },
+        "text": { "type": "string" },
+        "sharedPostId": { "type": "string" },
+        "sharedPostCaption": { "type": "string" },
+        "sharedPostMediaKey": { "type": "string" },
+        "mediaUri": { "type": "string" },
+        "seenBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "participantIds", "kind", "text", "seenBy", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification item scoped to recipientUid.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorHandle": { "type": "string" },
+        "actorName": { "type": "string" },
+        "kind": { "type": "string", "enum": ["like", "comment", "follow", "mention", "remix", "message"] },
+        "targetPostId": { "type": "string" },
+        "previewText": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "actorUid", "actorHandle", "actorName", "kind", "previewText", "read", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Moderation report filed by a user.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["post", "comment", "user"] },
+        "targetId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["open"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetType", "targetId", "reason", "status", "createdAt"]
+    },
+    "ModerationEntry": {
+      "title": "ModerationEntry",
+      "description": "Owner-scoped blocked or muted user entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetUid", "username", "displayName", "createdAt"]
+    },
+    "WatchHistoryEntry": {
+      "title": "WatchHistoryEntry",
+      "description": "Owner-scoped watch history entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "title": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "mediaKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "title", "authorHandle", "mediaKey", "createdAt"]
+    },
+    "FollowRequest": {
+      "title": "FollowRequest",
+      "description": "Pending follow request for a private account.",
+      "type": "object",
+      "properties": {
+        "targetUid": { "type": "string" },
+        "requesterUid": { "type": "string" },
+        "requesterHandle": { "type": "string" },
+        "requesterName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUid", "requesterUid", "requesterHandle", "requesterName", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user profiles"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateSettings" },
+      "description": "Owner-only PII and preferences"
+    },
+    "/users/{userId}/saves/{postId}": {
+      "schema": { "$ref": "#/entities/SaveRecord" },
+      "description": "Saved posts by collection"
+    },
+    "/users/{userId}/blocks/{targetUid}": {
+      "schema": { "$ref": "#/entities/ModerationEntry" },
+      "description": "Blocked users list"
+    },
+    "/users/{userId}/mutes/{targetUid}": {
+      "schema": { "$ref": "#/entities/ModerationEntry" },
+      "description": "Muted users list"
+    },
+    "/users/{userId}/watchHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/WatchHistoryEntry" },
+      "description": "Watched posts/reels history"
+    },
+    "/users/{userId}/followRequests/{requesterUid}": {
+      "schema": { "$ref": "#/entities/FollowRequest" },
+      "description": "Follow requests for private profiles"
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Feed posts, long videos, and Reels"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments and replies on posts"
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/LikeRecord" },
+      "description": "Per-user likes on posts"
+    },
+    "/posts/{postId}/views/{viewKey}": {
+      "schema": { "$ref": "#/entities/ViewRecord" },
+      "description": "One view per user per day"
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/Follow" },
+      "description": "Follower-to-following edges"
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "24-hour photo/video stories"
+    },
+    "/stories/{storyId}/viewers/{viewerUid}": {
+      "schema": { "$ref": "#/entities/StoryViewer" },
+      "description": "Users who viewed a story"
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "1-to-1 chat threads"
+    },
+    "/conversations/{convId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages within a 1-to-1 chat thread"
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications for each recipient"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Moderation reports submitted by users"
+    }
+  }
+}
